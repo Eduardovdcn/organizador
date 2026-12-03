@@ -60,6 +60,14 @@
 - Mobile-first (navegação confortável com uma mão no celular) com adaptação fluida para desktop.
 - Indicadores de foco visíveis (`focus-visible`) e suporte completo a teclado no drag-and-drop (`@dnd-kit`).
 
+## Testing & TDD Standards
+- **Ciclo obrigatório (Red → Green → Refactor):**
+  1. **RED:** Escrever testes a partir dos `AC-XX` da `spec.md` antes do código de produção e executar `npm run test` comprovando a falha esperada.
+  2. **GREEN:** Implementar o código mínimo para fazer os testes passarem. **É estritamente proibido alterar arquivos `*.test.ts` ou `*.test.tsx` durante a fase GREEN.**
+  3. **REFACTOR:** Melhorar clareza do código mantendo todos os testes verdes.
+- **Rastreabilidade:** Todo caso de teste (`it`/`test`) deve citar explicitamente o ID do critério de aceite correspondente (`AC-01`, `AC-02`, etc.).
+- **Qualidade dos testes:** Testar exclusivamente comportamento observável e fluxos completos do usuário (via Testing Library `userEvent` e queries acessíveis `getByRole`/`getByText`). Proibido testar detalhes internos de implementação ou usar assertions genéricas sem validar o resultado funcional.
+
 ## Verification Commands
 - `npm run typecheck` — Verificação de tipos TypeScript
 - `npm run lint` — ESLint
