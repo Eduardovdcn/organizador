@@ -61,12 +61,15 @@
 - Indicadores de foco visíveis (`focus-visible`) e suporte completo a teclado no drag-and-drop (`@dnd-kit`).
 
 ## Testing & TDD Standards
+- **Escopo do TDD:** O ciclo **Red → Green → Refactor** aplica-se a todo código TypeScript e React (`src/app/`, `src/domain/`, `src/lib/`, `src/features/`, `src/components/`). Migrations SQL em `supabase/migrations/` seguem validação estática de sintaxe DDL e revisão das constraints e políticas RLS, sem teste de runtime local.
 - **Ciclo obrigatório (Red → Green → Refactor):**
-  1. **RED:** Escrever testes a partir dos `AC-XX` da `spec.md` antes do código de produção e executar `npm run test` comprovando a falha esperada.
+  1. **RED:** Escrever testes a partir dos `AC-XX` (ou requisitos visuais/navegação) da `spec.md` antes do código de produção e executar `npm run test` comprovando falha do comportamento/API esperado. Falhas de dependência, configuração ou inicialização do runner não contam como RED.
   2. **GREEN:** Implementar o código mínimo para fazer os testes passarem. **É estritamente proibido alterar arquivos `*.test.ts` ou `*.test.tsx` durante a fase GREEN.**
   3. **REFACTOR:** Melhorar clareza do código mantendo todos os testes verdes.
-- **Rastreabilidade:** Todo caso de teste (`it`/`test`) deve citar explicitamente o ID do critério de aceite correspondente (`AC-01`, `AC-02`, etc.).
-- **Qualidade dos testes:** Testar exclusivamente comportamento observável e fluxos completos do usuário (via Testing Library `userEvent` e queries acessíveis `getByRole`/`getByText`). Proibido testar detalhes internos de implementação ou usar assertions genéricas sem validar o resultado funcional.
+- **Integridade dos testes:** Durante GREEN, preservar sem alterações as expectativas escritas em RED. Revisar o conjunto de mudanças no Git, incluindo arquivos não rastreados, comparando os testes com seu estado ao fim de RED; não inicializar nem criar commits automaticamente como parte dessa verificação.
+- **Rastreabilidade:** Todo caso de teste (`it`/`test`) deve citar `AC-XX` quando cobrir um critério numerado. Para requisitos sem critério numerado, como acessibilidade ou comportamento visual, citar explicitamente a seção aplicável da spec ou Constituição.
+- **Qualidade por camada:** Testes de domínio e schemas verificam contratos públicos, entradas, saídas e casos-limite; testes de Server Actions verificam envelope, autorização e efeitos observáveis; testes de UI verificam fluxos visíveis com Testing Library `userEvent` e queries acessíveis (`getByRole`/`getByText`). Não testar estado privado ou detalhes internos de implementação, nem usar assertions genéricas sem validar comportamento.
+- **Migrações SQL:** Validar sintaxe com parser PostgreSQL e revisar constraints e políticas RLS por operação. Essa revisão estrutural não deve ser descrita como teste de execução das políticas no banco.
 
 ## Verification Commands
 - `npm run typecheck` — Verificação de tipos TypeScript

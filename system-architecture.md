@@ -36,7 +36,16 @@
 - `endTime?`: `string` *(horário `HH:mm`; obrigatório para `fixed` e opcional para `appointment`)*
 - `scheduledDate?`: `string` *(data `YYYY-MM-DD`; obrigatório para `appointment`)*
 - `dueDate?`: `string` *(data `YYYY-MM-DD`; obrigatório para `deadline`)*
+- `subtasks?`: `TaskSubtask[]` *(checklist opcional da tarefa)*
 - *A validação dos campos temporais condicionais por categoria é definida em `.specs/task-management/spec.md`.*
+
+### TaskSubtask (Checklist Item)
+- `id`: `string`
+- `taskId`: `string`
+- `title`: `string` *(1–120 caracteres; até 20 itens por tarefa)*
+- `isDone`: `boolean`
+- `orderIndex`: `number`
+- *O progresso é calculado como itens concluídos/total; não adiciona um status `in_progress` nem altera o status da tarefa automaticamente.*
 
 ### DayAvailability
 - Configuração independente por dia da semana (0–6), definindo janelas de horários livres disponíveis para simulação.
@@ -49,13 +58,16 @@
 - Envelope padrão de resposta:
   - Sucesso: `{ ok: true, data: T }`
   - Erro: `{ ok: false, error: { code: string, message: string } }`
+- As operações de subtarefas são `createSubtask(taskId, input)`, `updateSubtask(id, input)` (título/conclusão) e `deleteSubtask(id)`, sempre limitadas à tarefa do usuário autenticado.
+- `createTask(input)` aceita até 20 subtarefas opcionais em rascunho e persiste tarefa e itens atomicamente; o cliente usa as ações de subtarefas para alterações posteriores.
 
 ## UI Architecture
 - **Navegação principal:** 3 visões (`Listas`, `Quadro`, `Semana`) + configuração de disponibilidade por dia.
   - *Mobile:* barra de navegação inferior fixa.
   - *Desktop:* barra lateral estreita fixa à esquerda.
 - **Estado:** Dados iniciais carregados via Server Components; atualizações otimistas no cliente para interações de drag-and-drop e ajustes na simulação.
+- **Progresso de checklist:** O contador concluídas/total é derivado dos itens `TaskSubtask`; completar o último item oferece uma ação explícita para concluir a tarefa, sem transição automática de status.
 
 ## System Architecture
-- **Autenticação e Isolamento:** Supabase Auth com cookies HTTP-only (`@supabase/ssr`) e isolamento estrito por usuário via **RLS (Row Level Security)** no PostgreSQL.
+- **Autenticação e Isolamento:** Supabase Auth com cookies HTTP-only (`@supabase/ssr`) e isolamento estrito por usuário via **RLS (Row Level Security)** no PostgreSQL. As políticas de `task_subtasks` autorizam operações somente quando a tarefa-pai pertence a `auth.uid()`.
 - **Fronteira do Simulador:** O algoritmo de geração da semana vive em `src/domain/` como função pura, 100% testável via Vitest sem dependência de banco ou interface.
